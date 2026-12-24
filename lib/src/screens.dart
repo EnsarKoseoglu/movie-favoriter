@@ -211,7 +211,7 @@ class _MovieHomeState extends State<MovieHome> {
         style: TextStyle(
           fontSize: 27,
           height: 1.16,
-          fontWeight: FontWeight.w750,
+          fontWeight: FontWeight.w700,
           letterSpacing: -.65,
         ),
       ),
@@ -389,7 +389,7 @@ class _MovieHomeState extends State<MovieHome> {
         title,
         style: const TextStyle(
           fontSize: 19,
-          fontWeight: FontWeight.w750,
+          fontWeight: FontWeight.w700,
           letterSpacing: -.3,
         ),
       ),
