@@ -169,7 +169,7 @@ class _MovieHomeState extends State<MovieHome> {
         width: 39,
         height: 39,
         decoration: BoxDecoration(
-          color: _gold.withOpacity(.14),
+          color: _gold.withValues(alpha: .14),
           borderRadius: BorderRadius.circular(13),
         ),
         child: const Icon(Icons.local_movies_rounded, color: _gold, size: 22),
@@ -226,7 +226,7 @@ class _MovieHomeState extends State<MovieHome> {
         decoration: BoxDecoration(
           color: const Color(0xFF171A20),
           borderRadius: BorderRadius.circular(15),
-          border: Border.all(color: Colors.white.withOpacity(.045)),
+          border: Border.all(color: Colors.white.withValues(alpha: .045)),
         ),
         child: TextField(
           controller: _searchController,
@@ -279,8 +279,8 @@ class _MovieHomeState extends State<MovieHome> {
                 begin: Alignment.centerRight,
                 end: Alignment.centerLeft,
                 colors: [
-                  Colors.black.withOpacity(.05),
-                  Colors.black.withOpacity(.88),
+                  Colors.black.withValues(alpha: .05),
+                  Colors.black.withValues(alpha: .88),
                 ],
               ),
             ),
@@ -290,7 +290,7 @@ class _MovieHomeState extends State<MovieHome> {
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [Colors.transparent, Colors.black.withOpacity(.55)],
+                colors: [Colors.transparent, Colors.black.withValues(alpha: .55)],
               ),
             ),
           ),
@@ -464,7 +464,7 @@ class _MovieHomeState extends State<MovieHome> {
   Widget _bottomNav() => NavigationBar(
     height: 66,
     backgroundColor: const Color(0xFF101217),
-    indicatorColor: _gold.withOpacity(.15),
+    indicatorColor: _gold.withValues(alpha: .15),
     selectedIndex: _tab,
     onDestinationSelected: (index) {
       setState(() => _tab = index);
@@ -495,9 +495,9 @@ class _MovieHomeState extends State<MovieHome> {
       width: 35,
       height: 35,
       decoration: BoxDecoration(
-        color: Colors.black.withOpacity(.43),
+        color: Colors.black.withValues(alpha: .43),
         shape: BoxShape.circle,
-        border: Border.all(color: Colors.white.withOpacity(.17)),
+        border: Border.all(color: Colors.white.withValues(alpha: .17)),
       ),
       child: Icon(
         icon,
@@ -666,7 +666,7 @@ class MovieTile extends StatelessWidget {
                     width: 31,
                     height: 31,
                     decoration: BoxDecoration(
-                      color: Colors.black.withOpacity(.58),
+                      color: Colors.black.withValues(alpha: .58),
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
@@ -690,7 +690,7 @@ class MovieTile extends StatelessWidget {
                     vertical: 4,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.black.withOpacity(.72),
+                    color: Colors.black.withValues(alpha: .72),
                     borderRadius: BorderRadius.circular(6),
                   ),
                   child: Row(
