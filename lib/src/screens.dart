@@ -8,6 +8,49 @@ import 'movie_service.dart';
 const _gold = Color(0xFFE9A83A);
 const _muted = Color(0xFF9297A2);
 
+const _translations = <String, Map<String, String>>{
+  'tr': {
+    'headline': 'Bu akşam ne izlesek?', 'subtitle': 'Sana iyi gelecek bir film bulalım.',
+    'search': 'Film veya dizi ara', 'results': 'Arama sonuçları', 'discover': 'Keşfet', 'favorites': 'Favoriler',
+    'list': 'Listem', 'seeAll': 'Hepsini gör  ›', 'all': 'Tümü', 'action': 'Aksiyon',
+    'drama': 'Dram', 'scifi': 'Bilim Kurgu', 'crime': 'Suç', 'featured': 'HAFTANIN SEÇİMİ',
+    'details': 'Detayları gör', 'emptyFavorites': 'Henüz favorin yok', 'emptySearch': 'Sonuç bulamadık',
+    'emptyFavoritesHint': 'Beğendiğin yapımları kalp simgesine dokunarak burada biriktir.',
+    'emptySearchHint': 'Daha kısa bir kelimeyle aramayı deneyebilirsin.', 'remove': 'Listemden çıkar',
+    'add': 'Listeme ekle', 'about': 'Hakkında', 'movie': 'Film', 'tv': 'Dizi',
+    'tmdbNotice': 'Bu ürün TMDB API kullanır; TMDB tarafından onaylanmamış veya sertifikalandırılmamıştır.',
+  },
+  'en': {
+    'headline': 'What should we watch tonight?', 'subtitle': 'Find something you will love.',
+    'search': 'Search movies or TV shows', 'results': 'Search results', 'discover': 'Discover', 'favorites': 'Favorites',
+    'list': 'My List', 'seeAll': 'See all  ›', 'all': 'All', 'action': 'Action',
+    'drama': 'Drama', 'scifi': 'Sci-Fi', 'crime': 'Crime', 'featured': 'PICK OF THE WEEK',
+    'details': 'View details', 'emptyFavorites': 'No favorites yet', 'emptySearch': 'No results found',
+    'emptyFavoritesHint': 'Tap the heart on a title to save it here.',
+    'emptySearchHint': 'Try searching with a shorter term.', 'remove': 'Remove from list',
+    'add': 'Add to my list', 'about': 'About', 'movie': 'Movie', 'tv': 'TV show',
+    'tmdbNotice': 'This product uses the TMDB API but is not endorsed or certified by TMDB.',
+  },
+  'de': {
+    'headline': 'Was schauen wir heute Abend?', 'subtitle': 'Finde etwas, das dir gefällt.',
+    'search': 'Filme oder Serien suchen', 'results': 'Suchergebnisse', 'discover': 'Entdecken', 'favorites': 'Favoriten',
+    'list': 'Meine Liste', 'seeAll': 'Alle ansehen  ›', 'all': 'Alle', 'action': 'Action',
+    'drama': 'Drama', 'scifi': 'Science-Fiction', 'crime': 'Krimi', 'featured': 'TIPP DER WOCHE',
+    'details': 'Details ansehen', 'emptyFavorites': 'Noch keine Favoriten', 'emptySearch': 'Keine Ergebnisse',
+    'emptyFavoritesHint': 'Tippe auf das Herz, um einen Titel hier zu speichern.',
+    'emptySearchHint': 'Versuche einen kürzeren Suchbegriff.', 'remove': 'Aus Liste entfernen',
+    'add': 'Zur Liste hinzufügen', 'about': 'Über', 'movie': 'Film', 'tv': 'Serie',
+    'tmdbNotice': 'Dieses Produkt verwendet die TMDB-API, wird jedoch nicht von TMDB unterstützt oder zertifiziert.',
+  },
+};
+
+const _genreIds = <int, List<int>>{
+  1: [28, 10759],
+  2: [18],
+  3: [878, 10765],
+  4: [80],
+};
+
 class MovieHome extends StatefulWidget {
   const MovieHome({
     super.key,
@@ -17,7 +60,7 @@ class MovieHome extends StatefulWidget {
     required this.onToggleFavorite,
   });
   final MovieService service;
-  final Set<int> favorites;
+  final Set<String> favorites;
   final List<Movie> savedMovies;
   final ValueChanged<Movie> onToggleFavorite;
 
@@ -28,10 +71,12 @@ class MovieHome extends StatefulWidget {
 class _MovieHomeState extends State<MovieHome> {
   int _tab = 0;
   int _filter = 0;
+  String _language = 'tr';
   String _query = '';
   List<Movie> _movies = demoMovies;
   bool _loading = false;
   Timer? _debounce;
+  int _requestId = 0;
   final _searchController = TextEditingController();
 
   @override
@@ -48,13 +93,47 @@ class _MovieHomeState extends State<MovieHome> {
   }
 
   Future<void> _refresh([String query = '']) async {
+    final requestId = ++_requestId;
     setState(() => _loading = true);
-    final result = await widget.service.search(query);
+    final result = await widget.service.search(query, language: _apiLanguage);
     if (!mounted) return;
+    if (requestId != _requestId) return;
     setState(() {
       _movies = result;
       _loading = false;
     });
+  }
+
+  String get _apiLanguage => switch (_language) {
+    'en' => 'en-US',
+    'de' => 'de-DE',
+    _ => 'tr-TR',
+  };
+
+  String _t(String key) => _translations[_language]![key]!;
+
+  String _mediaLabel(Movie movie) => _t(movie.mediaType == 'tv' ? 'tv' : 'movie');
+
+  String _genreLabel(Movie movie) {
+    if (movie.genreIds.any(_genreIds[1]!.contains)) return _t('action');
+    if (movie.genreIds.any(_genreIds[2]!.contains)) return _t('drama');
+    if (movie.genreIds.any(_genreIds[3]!.contains)) return _t('scifi');
+    if (movie.genreIds.any(_genreIds[4]!.contains)) return _t('crime');
+    return movie.genre;
+  }
+
+  void _showAll() {
+    _searchController.clear();
+    setState(() {
+      _query = '';
+      _filter = 0;
+    });
+    _refresh();
+  }
+
+  void _setLanguage(String language) {
+    setState(() => _language = language);
+    _refresh(_query);
   }
 
   void _onSearch(String value) {
@@ -73,14 +152,7 @@ class _MovieHomeState extends State<MovieHome> {
               .where(
                 (m) =>
                     _filter == 0 ||
-                    m.genre ==
-                        [
-                          'Tümü',
-                          'Aksiyon',
-                          'Dram',
-                          'Bilim Kurgu',
-                          'Suç',
-                        ][_filter],
+                    m.genreIds.any(_genreIds[_filter]!.contains),
               )
               .toList();
     return Scaffold(
@@ -93,13 +165,15 @@ class _MovieHomeState extends State<MovieHome> {
                 child: _topBar(),
               ),
             ),
-            if (!isFavorites && _query.isEmpty) ...[
+            if (!isFavorites) ...[
               SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(22, 26, 22, 0),
                   child: _headline(),
                 ),
               ),
+            ],
+            if (!isFavorites && _query.isEmpty)
               SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(22, 17, 22, 0),
@@ -111,19 +185,17 @@ class _MovieHomeState extends State<MovieHome> {
                   ),
                 ),
               ),
-            ],
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(22, 25, 22, 14),
                 child: _sectionHeading(
                   isFavorites
-                      ? 'Listem'
-                      : (_query.isEmpty ? 'Keşfet' : 'Arama sonuçları'),
+                      ? _t('list')
+                      : (_query.isEmpty ? _t('discover') : _t('results')),
                   isFavorites
-                      ? '${visible.length} film'
-                      : (_query.isEmpty
-                            ? 'Hepsini gör  ›'
-                            : '${visible.length} sonuç'),
+                      ? '${visible.length}'
+                      : (_query.isEmpty ? _t('seeAll') : '${visible.length}'),
+                  onAction: !isFavorites && _query.isEmpty ? _showAll : null,
                 ),
               ),
             ),
@@ -150,12 +222,24 @@ class _MovieHomeState extends State<MovieHome> {
                   ),
                   itemBuilder: (context, index) => MovieTile(
                     movie: visible[index],
-                    isFavorite: widget.favorites.contains(visible[index].id),
+                    isFavorite: widget.favorites.contains(visible[index].favoriteKey),
+                    mediaLabel: _mediaLabel(visible[index]),
+                    genreLabel: _genreLabel(visible[index]),
                     onFavorite: () => widget.onToggleFavorite(visible[index]),
                     onTap: () => _showDetails(visible[index]),
                   ),
                 ),
               ),
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(22, 0, 22, 20),
+                child: Text(
+                  _t('tmdbNotice'),
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: _muted, fontSize: 10),
+                ),
+              ),
+            ),
           ],
         ),
       ),
@@ -176,7 +260,7 @@ class _MovieHomeState extends State<MovieHome> {
       ),
       const SizedBox(width: 10),
       const Text(
-        'perde',
+        'Perde',
         style: TextStyle(
           fontSize: 23,
           fontWeight: FontWeight.w800,
@@ -184,20 +268,25 @@ class _MovieHomeState extends State<MovieHome> {
         ),
       ),
       const Spacer(),
-      IconButton(
-        onPressed: () {},
-        icon: const Icon(
-          Icons.notifications_none_rounded,
-          color: Colors.white70,
-        ),
-      ),
-      const CircleAvatar(
-        radius: 17,
-        backgroundColor: Color(0xFF252932),
-        child: Icon(
-          Icons.person_outline_rounded,
-          size: 19,
-          color: Colors.white70,
+      PopupMenuButton<String>(
+        initialValue: _language,
+        onSelected: _setLanguage,
+        tooltip: 'Language / Sprache / Dil',
+        itemBuilder: (context) => const [
+          PopupMenuItem(value: 'tr', child: Text('Türkçe')),
+          PopupMenuItem(value: 'en', child: Text('English')),
+          PopupMenuItem(value: 'de', child: Text('Deutsch')),
+        ],
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+          decoration: BoxDecoration(
+            color: const Color(0xFF252932),
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Text(
+            _language.toUpperCase(),
+            style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700),
+          ),
         ),
       ),
     ],
@@ -206,9 +295,9 @@ class _MovieHomeState extends State<MovieHome> {
   Widget _headline() => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      const Text(
-        'Bu akşam ne izlesek?',
-        style: TextStyle(
+      Text(
+        _t('headline'),
+        style: const TextStyle(
           fontSize: 27,
           height: 1.16,
           fontWeight: FontWeight.w700,
@@ -216,9 +305,9 @@ class _MovieHomeState extends State<MovieHome> {
         ),
       ),
       const SizedBox(height: 7),
-      const Text(
-        'Sana iyi gelecek bir film bulalım.',
-        style: TextStyle(color: _muted, fontSize: 14),
+      Text(
+        _t('subtitle'),
+        style: const TextStyle(color: _muted, fontSize: 14),
       ),
       const SizedBox(height: 17),
       Container(
@@ -233,7 +322,7 @@ class _MovieHomeState extends State<MovieHome> {
           onChanged: _onSearch,
           style: const TextStyle(fontSize: 14),
           decoration: InputDecoration(
-            hintText: 'Film, tür veya oyuncu ara',
+            hintText: _t('search'),
             hintStyle: const TextStyle(color: Color(0xFF727783), fontSize: 14),
             prefixIcon: const Icon(
               Icons.search_rounded,
@@ -308,9 +397,9 @@ class _MovieHomeState extends State<MovieHome> {
                     color: _gold,
                     borderRadius: BorderRadius.circular(7),
                   ),
-                  child: const Text(
-                    'HAFTANIN SEÇİMİ',
-                    style: TextStyle(
+                  child: Text(
+                    _t('featured'),
+                    style: const TextStyle(
                       color: Color(0xFF17130C),
                       fontSize: 9,
                       letterSpacing: .7,
@@ -331,7 +420,7 @@ class _MovieHomeState extends State<MovieHome> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  '${movie.year}  ·  ${movie.genre}  ·  ★ ${movie.rating.toStringAsFixed(1)}',
+                  '${movie.year}  ·  ${_mediaLabel(movie)}  ·  ${_genreLabel(movie)}  ·  ★ ${movie.rating.toStringAsFixed(1)}',
                   style: const TextStyle(color: Colors.white70, fontSize: 12),
                 ),
                 const SizedBox(height: 12),
@@ -346,17 +435,17 @@ class _MovieHomeState extends State<MovieHome> {
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(9),
                       ),
-                      child: const Row(
+                      child: Row(
                         children: [
-                          Icon(
+                          const Icon(
                             Icons.play_arrow_rounded,
                             color: Colors.black,
                             size: 17,
                           ),
-                          SizedBox(width: 3),
+                          const SizedBox(width: 3),
                           Text(
-                            'Detayları gör',
-                            style: TextStyle(
+                            _t('details'),
+                            style: const TextStyle(
                               color: Colors.black,
                               fontSize: 11,
                               fontWeight: FontWeight.w700,
@@ -367,11 +456,11 @@ class _MovieHomeState extends State<MovieHome> {
                     ),
                     const SizedBox(width: 9),
                     _roundButton(
-                      widget.favorites.contains(movie.id)
+                      widget.favorites.contains(movie.favoriteKey)
                           ? Icons.favorite_rounded
                           : Icons.favorite_border_rounded,
                       () => widget.onToggleFavorite(movie),
-                      selected: widget.favorites.contains(movie.id),
+                      selected: widget.favorites.contains(movie.favoriteKey),
                     ),
                   ],
                 ),
@@ -383,7 +472,11 @@ class _MovieHomeState extends State<MovieHome> {
     ),
   );
 
-  Widget _sectionHeading(String title, String action) => Row(
+  Widget _sectionHeading(
+    String title,
+    String action, {
+    VoidCallback? onAction,
+  }) => Row(
     children: [
       Text(
         title,
@@ -394,7 +487,14 @@ class _MovieHomeState extends State<MovieHome> {
         ),
       ),
       const Spacer(),
-      Text(action, style: const TextStyle(color: _muted, fontSize: 12)),
+      if (onAction != null)
+        TextButton(
+          onPressed: onAction,
+          style: TextButton.styleFrom(foregroundColor: _muted),
+          child: Text(action, style: const TextStyle(fontSize: 12)),
+        )
+      else
+        Text(action, style: const TextStyle(color: _muted, fontSize: 12)),
     ],
   );
 
@@ -406,10 +506,12 @@ class _MovieHomeState extends State<MovieHome> {
       itemCount: 5,
       separatorBuilder: (_, __) => const SizedBox(width: 8),
       itemBuilder: (context, i) {
-        const labels = ['Tümü', 'Aksiyon', 'Dram', 'Bilim Kurgu', 'Suç'];
+        final labels = [
+          _t('all'), _t('action'), _t('drama'), _t('scifi'), _t('crime'),
+        ];
         final active = i == _filter;
         return GestureDetector(
-          onTap: () => setState(() => _filter = i),
+            onTap: () => setState(() => _filter = i),
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
             decoration: BoxDecoration(
@@ -445,14 +547,12 @@ class _MovieHomeState extends State<MovieHome> {
           ),
           const SizedBox(height: 13),
           Text(
-            favorites ? 'Henüz favorin yok' : 'Film bulamadık',
+            favorites ? _t('emptyFavorites') : _t('emptySearch'),
             style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 17),
           ),
           const SizedBox(height: 6),
           Text(
-            favorites
-                ? 'Beğendiğin filmleri kalp simgesine dokunarak burada biriktir.'
-                : 'Başka bir film adıyla tekrar ara.',
+            favorites ? _t('emptyFavoritesHint') : _t('emptySearchHint'),
             textAlign: TextAlign.center,
             style: const TextStyle(color: _muted, height: 1.4, fontSize: 13),
           ),
@@ -470,16 +570,16 @@ class _MovieHomeState extends State<MovieHome> {
       setState(() => _tab = index);
       if (index == 0 && _movies.isEmpty) _refresh();
     },
-    destinations: const [
+    destinations: [
       NavigationDestination(
-        icon: Icon(Icons.explore_outlined),
-        selectedIcon: Icon(Icons.explore_rounded, color: _gold),
-        label: 'Keşfet',
+        icon: const Icon(Icons.explore_outlined),
+        selectedIcon: const Icon(Icons.explore_rounded, color: _gold),
+        label: _t('discover'),
       ),
       NavigationDestination(
-        icon: Icon(Icons.favorite_border_rounded),
-        selectedIcon: Icon(Icons.favorite_rounded, color: _gold),
-        label: 'Favoriler',
+        icon: const Icon(Icons.favorite_border_rounded),
+        selectedIcon: const Icon(Icons.favorite_rounded, color: _gold),
+        label: _t('favorites'),
       ),
     ],
   );
@@ -557,7 +657,7 @@ class _MovieHomeState extends State<MovieHome> {
                       ),
                       const SizedBox(height: 9),
                       Text(
-                        '${movie.year}  ·  ${movie.genre}',
+                        '${movie.year}  ·  ${_mediaLabel(movie)}  ·  ${_genreLabel(movie)}',
                         style: const TextStyle(color: _muted),
                       ),
                       const SizedBox(height: 12),
@@ -589,15 +689,15 @@ class _MovieHomeState extends State<MovieHome> {
                             Navigator.pop(context);
                           },
                           icon: Icon(
-                            widget.favorites.contains(movie.id)
+                            widget.favorites.contains(movie.favoriteKey)
                                 ? Icons.favorite_rounded
                                 : Icons.favorite_border_rounded,
                             size: 17,
                           ),
                           label: Text(
-                            widget.favorites.contains(movie.id)
-                                ? 'Listemden çıkar'
-                                : 'Listeme ekle',
+                            widget.favorites.contains(movie.favoriteKey)
+                                ? _t('remove')
+                                : _t('add'),
                             style: const TextStyle(fontWeight: FontWeight.w700),
                           ),
                         ),
@@ -608,9 +708,9 @@ class _MovieHomeState extends State<MovieHome> {
               ],
             ),
             const SizedBox(height: 22),
-            const Text(
-              'Film hakkında',
-              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+            Text(
+              '${_mediaLabel(movie)} · ${_t('about')}',
+              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 8),
             Text(
@@ -635,11 +735,15 @@ class MovieTile extends StatelessWidget {
     required this.isFavorite,
     required this.onFavorite,
     required this.onTap,
+    required this.mediaLabel,
+    required this.genreLabel,
   });
   final Movie movie;
   final bool isFavorite;
   final VoidCallback onFavorite;
   final VoidCallback onTap;
+  final String mediaLabel;
+  final String genreLabel;
 
   @override
   Widget build(BuildContext context) => InkWell(
@@ -720,7 +824,7 @@ class MovieTile extends StatelessWidget {
         ),
         const SizedBox(height: 3),
         Text(
-          '${movie.year}  ·  ${movie.genre}',
+          '${movie.year}  ·  $mediaLabel  ·  $genreLabel',
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: const TextStyle(color: _muted, fontSize: 10.5),

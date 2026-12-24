@@ -1,6 +1,6 @@
 # Perde — Film keşfet ve favorile
 
-Kullanımı kolay, Türkçe bir film keşif uygulaması. Keşfet ekranında arama yapabilir, türlere göre filtreleyebilir, film özetlerini açabilir ve favorilerini cihazında saklayabilirsin.
+Perde; Türkçe, İngilizce ve Almanca arayüz sunan bir film ve dizi keşif uygulamasıdır. Kısmi adlarla arama yapabilir, türlere göre filtreleyebilir, yapım ayrıntılarını görüntüleyebilir ve favorilerini cihazında saklayabilirsin.
 
 ## Projenin amacı
 
@@ -19,4 +19,4 @@ Varsayılan olarak örnek film kataloğu kullanılır. IMDb'nin doğrudan herkes
 flutter run --dart-define=TMDB_API_KEY=anahtarınız
 ```
 
-Anahtar olmadan uygulama örnek içerikle ve yerel aramayla çalışır. Favoriler cihazda `shared_preferences` ile saklanır.
+Anahtar olmadan uygulama örnek içerikle ve yerel aramayla çalışır. Favoriler cihazda `shared_preferences` ile saklanır. Arayüz dilini sağ üstteki dil menüsünden değiştirebilirsin.

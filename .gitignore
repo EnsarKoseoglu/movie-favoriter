@@ -9,6 +9,9 @@ coverage/
 # IDEs
 .idea/
 .vscode/
+!.vscode/
+.vscode/*
+!.vscode/launch.json
 *.iml
 
 # macOS

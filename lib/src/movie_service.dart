@@ -8,49 +8,67 @@ class MovieService {
   static const _apiKey = String.fromEnvironment('TMDB_API_KEY');
   static const _base = 'https://api.themoviedb.org/3';
 
-  Future<List<Movie>> trending() async {
+  Future<List<Movie>> trending({String language = 'tr-TR'}) async {
     if (_apiKey.isEmpty) return demoMovies;
     try {
-      final response = await http.get(
-        Uri.parse('$_base/trending/movie/week?api_key=$_apiKey&language=tr-TR'),
+      final uri = Uri.parse('$_base/trending/all/week').replace(
+        queryParameters: {'api_key': _apiKey, 'language': language},
       );
+      final response = await http.get(uri);
       if (response.statusCode != 200) return demoMovies;
-      final results = (jsonDecode(response.body)['results'] as List)
-          .cast<Map<String, dynamic>>();
-      return results.map(Movie.fromJson).toList();
+      return _moviesFrom(response.body);
     } catch (_) {
       return demoMovies;
     }
   }
 
-  Future<List<Movie>> search(String query) async {
-    if (query.trim().isEmpty) return trending();
+  Future<List<Movie>> search(
+    String query, {
+    String language = 'tr-TR',
+  }) async {
+    final term = query.trim();
+    if (term.isEmpty) return trending(language: language);
     if (_apiKey.isEmpty) {
-      final q = query.toLowerCase();
-      return demoMovies
-          .where(
-            (movie) =>
-                movie.title.toLowerCase().contains(q) ||
-                movie.genre.toLowerCase().contains(q),
-          )
-          .toList();
+      final q = _normalize(term);
+      return demoMovies.where((movie) {
+        final title = _normalize(movie.title);
+        return title.contains(q) || title.split(' ').any((part) => part.startsWith(q));
+      }).toList();
     }
     try {
-      final uri = Uri.parse('$_base/search/movie').replace(
+      final uri = Uri.parse('$_base/search/multi').replace(
         queryParameters: {
           'api_key': _apiKey,
-          'language': 'tr-TR',
-          'query': query,
+          'language': language,
+          'query': term,
+          'include_adult': 'false',
+          'page': '1',
         },
       );
       final response = await http.get(uri);
       if (response.statusCode != 200) return [];
-      return (jsonDecode(response.body)['results'] as List)
-          .cast<Map<String, dynamic>>()
-          .map(Movie.fromJson)
-          .toList();
+      return _moviesFrom(response.body);
     } catch (_) {
       return [];
     }
   }
+
+  List<Movie> _moviesFrom(String body) {
+    final results = (jsonDecode(body)['results'] as List)
+        .cast<Map<String, dynamic>>();
+    return results
+        .where((item) => item['media_type'] == 'movie' || item['media_type'] == 'tv')
+        .map(Movie.fromJson)
+        .toList();
+  }
+
+  String _normalize(String value) => value
+      .toLowerCase()
+      .replaceAll('ı', 'i')
+      .replaceAll('İ', 'i')
+      .replaceAll('ş', 's')
+      .replaceAll('ğ', 'g')
+      .replaceAll('ü', 'u')
+      .replaceAll('ö', 'o')
+      .replaceAll('ç', 'c');
 }

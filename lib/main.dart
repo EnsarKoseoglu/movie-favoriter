@@ -18,7 +18,7 @@ class MovieFavoriterApp extends StatefulWidget {
 
 class _MovieFavoriterAppState extends State<MovieFavoriterApp> {
   final MovieService _service = MovieService();
-  Set<int> _favorites = {};
+  Set<String> _favorites = {};
   List<Movie> _savedMovies = [];
 
   @override
@@ -38,16 +38,16 @@ class _MovieFavoriterAppState extends State<MovieFavoriterApp> {
     if (mounted) {
       setState(() {
         _savedMovies = saved;
-        _favorites = saved.map((movie) => movie.id).toSet();
+        _favorites = saved.map((movie) => movie.favoriteKey).toSet();
       });
     }
   }
 
   Future<void> _toggleFavorite(Movie movie) async {
     setState(() {
-      if (!_favorites.add(movie.id)) {
-        _favorites.remove(movie.id);
-        _savedMovies.removeWhere((saved) => saved.id == movie.id);
+      if (!_favorites.add(movie.favoriteKey)) {
+        _favorites.remove(movie.favoriteKey);
+        _savedMovies.removeWhere((saved) => saved.favoriteKey == movie.favoriteKey);
       } else {
         _savedMovies.add(movie);
       }
