@@ -2,6 +2,10 @@
 
 Kullanımı kolay, Türkçe bir film keşif uygulaması. Keşfet ekranında arama yapabilir, türlere göre filtreleyebilir, film özetlerini açabilir ve favorilerini cihazında saklayabilirsin.
 
+## Projenin amacı
+
+Google Arama'da bir film veya dizi arandığında, sonuç detaylarında yer alan “İzleme listesine ekle” seçeneği izlenmek istenen yapımların kolayca kaydedilmesini sağlıyordu. Bu seçeneğin artık kullanılamaması, benzer bir listeleme deneyimine duyulan ihtiyacı ortaya çıkardı. Perde, kullanıcıların filmleri keşfedip kişisel favori listelerine ekleyebilecekleri erişilebilir bir alternatif sunmak amacıyla geliştirilmiştir.
+
 ## Başlatma
 
 ```sh
